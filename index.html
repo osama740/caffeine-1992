@@ -12,7 +12,7 @@
         <header class="top-nav">
             <div class="brand">
                 <div>
-                    <div class="brand-name">Caffeine 1992</div>
+                    <div class="brand-name title-gold">Caffeine 1992</div>
                     <div class="brand-tag">Roasters and Espresso Bar</div>
                 </div>
             </div>
@@ -28,7 +28,7 @@
             <section id="hero" class="section hero">
                 <div class="hero-content">
                     <p class="eyebrow">Since 1992</p>
-                    <h1>Caffeine 1992</h1>
+                    <h1 class="title-gold">Caffeine 1992</h1>
                     <p class="lead">
                         Red, gold, and roasted brown. A menu built for speed,
                         warmth, and unforgettable espresso.
@@ -140,6 +140,7 @@
         const floatingCount = document.querySelector(".floating-cart-count");
         const floatingTotal = document.querySelector(".floating-cart-total");
         const cartPanel = document.querySelector(".cart-panel");
+        const menuCards = document.querySelectorAll(".menu-card");
 
         const formatMoney = (value) => `$${value.toFixed(2)}`;
 
@@ -233,6 +234,43 @@
             cart.clear();
             renderCart();
         });
+
+        let revealTicking = false;
+
+        const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+        const updateCardReveal = () => {
+            const viewHeight = window.innerHeight;
+            const start = viewHeight * 0.9;
+            const end = viewHeight * 0.3;
+            const range = start - end;
+
+            menuCards.forEach((card) => {
+                const rect = card.getBoundingClientRect();
+                const progress = clamp((start - rect.top) / range, 0, 1);
+                const opacity = 0.75 + 0.25 * progress;
+                const scale = 0.94 + 0.06 * progress;
+                const translate = 18 - 18 * progress;
+
+                card.style.setProperty("--reveal-opacity", opacity.toFixed(3));
+                card.style.setProperty("--reveal-scale", scale.toFixed(3));
+                card.style.setProperty("--reveal-translate", `${translate.toFixed(2)}px`);
+            });
+
+            revealTicking = false;
+        };
+
+        const requestRevealUpdate = () => {
+            if (revealTicking) {
+                return;
+            }
+            revealTicking = true;
+            requestAnimationFrame(updateCardReveal);
+        };
+
+        window.addEventListener("scroll", requestRevealUpdate, { passive: true });
+        window.addEventListener("resize", requestRevealUpdate);
+        requestRevealUpdate();
     </script>
 </body>
 </html>
